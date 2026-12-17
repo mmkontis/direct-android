@@ -1,0 +1,72 @@
+name: Finish Direct
+on:
+  workflow_dispatch:
+    inputs:
+      preparation:
+        description: Preparation run
+        required: true
+      render:
+        description: Render run
+        required: true
+permissions:
+  actions: read
+  contents: read
+jobs:
+  master:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: part*
+          merge-multiple: true
+          run-id: ${{ inputs.render }}
+          github-token: ${{ github.token }}
+          path: motion
+      - uses: actions/download-artifact@v6
+        with:
+          name: narration
+          run-id: ${{ inputs.preparation }}
+          github-token: ${{ github.token }}
+          path: motion
+      - working-directory: motion
+        env:
+          PREPARATION: ${{ inputs.preparation }}
+          RENDER: ${{ inputs.render }}
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install ffmpeg > /dev/null
+          python3 -m pip install --quiet numpy scipy soundfile
+          python3 sound.py
+          for i in 0 1 2 3; do echo "file part$i.mp4"; done > parts.txt
+          ffmpeg -v error -f concat -safe 0 -i parts.txt -i mix.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -af 'loudnorm=I=-16:LRA=9:TP=-1.5' -movflags +faststart Direct.mp4
+          ffprobe -v error -show_streams -show_format -of json Direct.mp4 > probe.json
+          python3 - <<'PY'
+          import json,os,hashlib
+          from pathlib import Path
+          info=json.load(open('probe.json'))
+          v,a=info['streams']
+          print(v['width'],v['height'],v['nb_frames'],a['duration'],info['format']['size'])
+          assert (v['width'],v['height'],v['nb_frames'],v['r_frame_rate'])==(1080,1920,'1560','30/1')
+          assert v['color_space']=='bt709' and v['pix_fmt']=='yuv420p'
+          assert abs(float(a['duration'])-52)<.03 and abs(float(v['duration'])-52)<.01
+          info['runs']={k:os.environ[k] for k in ['PREPARATION','RENDER','GITHUB_RUN_ID','GITHUB_SHA']}
+          info['sha256']={f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in ['Direct.mp4','Direct.en.srt','film.jsx','lines.json','package-lock.json','sound.py','part0.mp4','part1.mp4','part2.mp4','part3.mp4']}
+          Path('verification.json').write_text(json.dumps(info,indent=2))
+          PY
+          ffmpeg -v error -xerror -i Direct.mp4 -f null -
+          ffmpeg -hide_banner -i Direct.mp4 -af ebur128=peak=true -vn -f null - 2>&1 |tail -13
+          ffmpeg -v error -i Direct.mp4 -vf "select='eq(n,389)+eq(n,390)+eq(n,779)+eq(n,780)+eq(n,1169)+eq(n,1170)+eq(n,1420)+eq(n,1559)',scale=288:512,tile=4x2" -frames:v 1 -q:v 2 joins.jpg
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Direct
+          path: |
+            motion/Direct.mp4
+            motion/Direct.en.srt
+            motion/verification.json
+            motion/joins.jpg
+          compression-level: 0
+          retention-days: 7
