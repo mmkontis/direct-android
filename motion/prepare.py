@@ -3,21 +3,21 @@ import concurrent.futures, hashlib, subprocess, sys, json, os
 from pathlib import Path
 out=Path('prepared')
 out.mkdir(exist_ok=True)
-clips={
- 'lava.webm':'https://upload.wikimedia.org/wikipedia/commons/d/d0/Video_of_V3cam_being_destroyed_by_lava_fountain.webm',
- 'jelly.mp4':'https://oceanexplorer.noaa.gov/wp-content/uploads/2018/07/0424-jelly-1920x1080-2.mp4',
- 'dumbo.mp4':'https://oceanexplorer.noaa.gov/wp-content/uploads/2021/07/dumbo-atlantis-1280x720-1.mp4'}
+clips={'burger':'DSS_3qGEpZ2','pizza':'DdEgSW6xD4O','cake':'DPwpbYAEnf-'}
 def run(*a):
     subprocess.run(a,check=True)
 def fetch(f,url):
     run('curl','-fsSL','--retry','2','--max-time','160','-A','DirectDemo/1.0 (github.com/mmkontis/direct-android)',url,'-o',str(f))
     print(f,hashlib.sha256(Path(f).read_bytes()).hexdigest(),flush=True)
 def sample(k):
-    f=out/k
-    fetch(f,clips[k])
-    duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
-    print(f,duration,flush=True)
-    run("ffmpeg","-v","error","-i",f,"-vf",f"fps=24/{duration},scale=256:144,tile=4x6","-frames:v","1","-q:v","2",out/(k+".jpg"))
+    f=out/(k+'.mp4')
+    url='https://www.instagram.com/reel/'+clips[k]+'/'
+    run('yt-dlp','--ignore-config','--no-playlist','--quiet','--no-warnings','--no-progress',
+        '-f','bv[ext=mp4]/b[ext=mp4]','--print','before_dl:%(channel)s %(width)s %(height)s',
+        '--no-simulate','-o',k+'.mp4',url)
+    run("ffmpeg","-v","error","-i",k+".mp4","-t","5","-an","-c:v","copy","-map_metadata","-1",f)
+    run("ffmpeg","-v","error","-i",f,"-vf","fps=2,scale=180:320,tile=5x2","-frames:v","1","-q:v","2",out/(k+".jpg"))
+    print(f,hashlib.sha256(f.read_bytes()).hexdigest())
 def speak():
     import soundfile as sf
     import numpy as np

@@ -19,6 +19,8 @@ jobs:
           sudo apt-get -qq install ffmpeg espeak-ng > /dev/null
           if [ "${{ matrix.task }}" = narration ]; then
             python3 -m pip install --quiet kokoro-onnx==0.4.9 soundfile scipy
+          else
+            python3 -m pip install --quiet yt-dlp==2026.12.12
           fi
           cd motion
           python3 prepare.py ${{ matrix.task }}
@@ -27,5 +29,5 @@ jobs:
         with:
           name: ${{ matrix.task }}
           path: motion/prepared/
-          retention-days: 7
+          retention-days: 1
           compression-level: 0
