@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">DM Inbox</string>
+    <string name="description">Focus mode covers navigation and Notes inside Instagram. Android grants screen access. DM Inbox checks layout identifiers, selection and positions locally. It does not read message text, store content, tap controls or connect to the internet. Turn this service off to remove the covers.</string>
+</resources>

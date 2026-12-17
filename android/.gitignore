@@ -1,0 +1,9 @@
+*.apk
+*.idsig
+*.p12
+*.pass
+*.jks
+*.keystore
+*.class
+.DS_Store
+__pycache__/
