@@ -15,7 +15,7 @@ def sample(k):
     run('yt-dlp','--ignore-config','--no-playlist','--quiet','--no-warnings','--no-progress',
         '-f','bv[ext=mp4]/b[ext=mp4]','--print','before_dl:%(channel)s %(width)s %(height)s',
         '--no-simulate','-o',k+'.mp4',url)
-    run("ffmpeg","-v","error","-i",k+".mp4","-t","5","-an","-c:v","copy","-map_metadata","-1",f)
+    run("ffmpeg","-v","error","-ss","12" if k=="pizza" else "0","-i",k+".mp4","-t","5","-an","-c:v","libx264","-crf","11","-preset","fast","-map_metadata","-1",f)
     run("ffmpeg","-v","error","-i",f,"-vf","fps=2,scale=180:320,tile=5x2","-frames:v","1","-q:v","2",out/(k+".jpg"))
     print(f,hashlib.sha256(f.read_bytes()).hexdigest())
 def speak():
