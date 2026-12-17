@@ -1,0 +1,66 @@
+name: Render Direct
+on:
+  workflow_dispatch:
+    inputs:
+      preparation:
+        description: Run ID of the media preparation
+        required: true
+      chunks:
+        description: Frame groups to render
+        default: '[0,1,2,3]'
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    strategy:
+      max-parallel: 4
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(inputs.chunks) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: footage
+          run-id: ${{ inputs.preparation }}
+          github-token: ${{ github.token }}
+          path: motion/public
+      - working-directory: motion
+        env:
+          N: ${{ matrix.chunk }}
+        run: |
+          npm ci --no-fund --no-audit &
+          installer=$!
+          sudo apt-get -qq update
+          sudo apt-get -qq install ffmpeg > /dev/null
+          wait "$installer"
+          cp ../assets/people.jpg public/
+          cp ../screens/inbox-after.png public/inbox.png
+          for clip in burger pizza cake; do
+            ffmpeg -y -v error -ss 0.6 -i public/$clip.mp4 -frames:v 1 -q:v 1 public/$clip.jpg
+          done
+          sha256sum public/* film.jsx package-lock.json
+          if [ "$N" = 0 ]; then
+            time node render.cjs -1
+            ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 part-1.mp4 | grep -x 15
+          fi
+          time node render.cjs "$N"
+          ffprobe -v error -show_entries stream=nb_frames -of csv=p=0 "part$N.mp4" | grep -x 390
+          ffmpeg -v error -i "part$N.mp4" -vf "fps=1,scale=216:384,tile=5x3" -frames:v 1 -q:v 2 "check$N.jpg"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: part${{ matrix.chunk }}
+          path: motion/part${{ matrix.chunk }}.mp4
+          compression-level: 0
+          retention-days: 2
+      - uses: actions/upload-artifact@v6
+        with:
+          name: check${{ matrix.chunk }}
+          path: motion/check${{ matrix.chunk }}.jpg
+          retention-days: 2

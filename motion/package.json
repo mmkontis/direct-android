@@ -1,0 +1,13 @@
+{
+  "name":"direct-detour-film",
+  "private":true,
+  "dependencies":{
+    "@fontsource/inter":"5.2.8",
+    "@fontsource/space-grotesk":"5.2.10",
+    "@remotion/bundler":"4.0.550",
+    "@remotion/renderer":"4.0.550",
+    "react":"19.2.3",
+    "react-dom":"19.2.3",
+    "remotion":"4.0.550"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+inspect/
+*.log
+*.mp4
+*.wav
+*.jpg
+__pycache__/
+public/
+prepared/
+job.py
+out/
