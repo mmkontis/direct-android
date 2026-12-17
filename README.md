@@ -10,6 +10,10 @@ Direct takes you straight to your messages.
 
 This unofficial Android customization keeps the main screen on Messages when you open or return to the app. Pressing Back from the inbox leaves the app. You can still watch a video a friend sends in a chat.
 
+## Still on for seven?
+
+[Explore the 52-second motion graphic](motion/). The film follows one fictional message through a detour involving a giant burger, spinning pizza dough and a dessert tasting. It uses short excerpts from [three real Instagram Reels](motion/SOURCES.md). The clock shows a scripted example.
+
 ## The same inbox with more room
 
 Removing Notes and the bottom tabs makes room for three more full conversations in this example. Story rings are gone, and the red account and filter dots turn white. Blue dots still mark unread chats.
@@ -28,7 +32,7 @@ Tap a name to get to files, links and conversation settings. The Profile shortcu
 
 ## About the mockups
 
-All people, photos and the Reel are AI-generated. The names, handles, messages and engagement counts are fictional. No private inbox screenshots were used. The first comparison illustrates returning to an open Reel. What you see in Instagram depends on your previous activity and app version.
+In the static mockups, all people, photos and the burger Reel are AI-generated. The names, handles, messages and engagement counts are fictional. No private inbox screenshots were used. The first comparison illustrates returning to an open Reel. What you see in Instagram depends on your previous activity and app version.
 
 This repository contains the mockups and their design source. It has no app installer or Instagram source code. This project is independent of Instagram and Meta.
 
