@@ -1,14 +1,20 @@
 # Direct for Android
 
-An unofficial design study for people who open Instagram to reply to a message and end up watching Reels.
+You open Instagram to reply to a friend. A few minutes later, you’re watching someone eat a $1,000 burger.
 
-Direct opens to Messages and returns there when you reopen the app. Pressing Back from the inbox leaves the app. You can still watch a video a friend sends in a chat.
+Direct takes you straight to your messages.
 
-## Inbox
+![Before and after. Instagram shows a full-screen burger Reel with two unread messages. Direct opens to those conversations.](screens/before-after.png)
 
-The same conversations appear in the same order. Removing Notes and the bottom tabs makes room for three more full conversations in this example. Story rings are gone, and the red account and filter dots turn white. Blue dots still mark unread chats.
+[Full-screen Reel](screens/reels-before.png) · [Direct inbox](screens/inbox-after.png)
 
-![Before and after. Six full conversations in Instagram and nine in Direct, with the Notes row and bottom tabs removed.](screens/inbox.png)
+This unofficial Android customization keeps the main screen on Messages when you open or return to the app. Pressing Back from the inbox leaves the app. You can still watch a video a friend sends in a chat.
+
+## The same inbox with more room
+
+Removing Notes and the bottom tabs makes room for three more full conversations in this example. Story rings are gone, and the red account and filter dots turn white. Blue dots still mark unread chats.
+
+![Before and after. The same inbox shows six full conversations in Instagram and nine in Direct.](screens/inbox.png)
 
 [Instagram inbox](screens/inbox-before.png) · [Direct inbox](screens/inbox-after.png)
 
@@ -20,11 +26,11 @@ Tap a name to get to files, links and conversation settings. The Profile shortcu
 
 [Instagram details](screens/details-before.png) · [Direct details](screens/details-after.png)
 
-## About the images
+## About the mockups
 
-These are illustrated mockups. All names, handles, messages, avatars and shared media are fictional. The layouts illustrate a personal Android customization and can differ from a live screen.
+All people, photos and the Reel are AI-generated. The names, handles, messages and engagement counts are fictional. No private inbox screenshots were used. The first comparison illustrates returning to an open Reel. What you see in Instagram depends on your previous activity and app version.
 
-This repository contains the six PNGs and their drawing script. It has no app installer or Instagram source code. This project is independent of Instagram and Meta.
+This repository contains the mockups and their design source. It has no app installer or Instagram source code. This project is independent of Instagram and Meta.
 
 ## Recreate the images
 
@@ -34,4 +40,4 @@ Install Python 3.9 or later and the librsvg command line tool `rsvg-convert`. Ru
 python3 render.py
 ```
 
-The script draws the screens locally using inline SVG. It reads no account or phone data and makes no network requests. Change `CHATS` or `ART` in [render.py](render.py) to customize the examples. Font metrics may vary by system.
+[The drawing script](render.py) uses inline SVG and the two local JPEGs in [assets](assets/). It reads no account or phone data and makes no network requests. Change `CHATS` to customize the examples. Font metrics may vary by system.

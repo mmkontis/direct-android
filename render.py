@@ -1,4 +1,5 @@
 """Draw the Direct comparisons with fictional data and original vector art."""
+from base64 import b64encode
 from pathlib import Path
 from html import escape
 import subprocess
@@ -21,7 +22,17 @@ CHATS = [
     ('Lou West', 'Found my keys!', '7h'),
 ]
 
-DEFS = """<defs>
+def asset(file):
+    data = (Path(__file__).parent / 'assets' / file).read_bytes()
+    return 'data:image/jpeg;base64,' + b64encode(data).decode('ascii')
+
+DEFS = f"""<defs>
+<image id="sheet" width="400" height="400" xlink:href="{asset('people.jpg')}"/>
+<linearGradient id="shade" x2="0" y2="1">
+<stop stop-opacity=".64"/><stop offset=".18" stop-opacity="0"/>
+<stop offset=".56" stop-opacity="0"/><stop offset=".83" stop-opacity=".56"/>
+<stop offset="1" stop-opacity=".89"/></linearGradient>
+<clipPath id="tile"><rect x="-50" y="-50" width="100" height="100"/></clipPath>
 <linearGradient id="ring" x1="0" y1="1" x2=".8" y2="0">
 <stop stop-color="#ffce42"/><stop offset=".35" stop-color="#ff6218"/>
 <stop offset=".65" stop-color="#ff1253"/><stop offset="1" stop-color="#cc00bf"/></linearGradient>
@@ -50,6 +61,10 @@ def group(x, y, content, scale=1):
 
 # Each icon sits in a 24 unit square.
 ICONS = {
+    'heart':'M12 21C9 18 2 14 2 8A5.5 5.5 0 0 1 12 5A5.5 5.5 0 0 1 22 8C22 14 15 18 12 21Z',
+    'reply':'M19 18L21 22L15 20A9.5 9.5 0 1 1 19 18Z',
+    'again':'M3 13V9Q3 6 6 6H21M17 2L21 6 17 10M21 11V15Q21 18 18 18H3L7 14M3 18L7 22',
+    'music':'M9 17V5L21 2V15M9 17A3.5 3 0 1 1 2 17A3.5 3 0 1 1 9 17M21 15A3.5 3 0 1 1 14 15A3.5 3 0 1 1 21 15',
     'back':'M21 12H3m8-8-8 8 8 8',
     'plane':'M2 4H22L15 22 10 13ZM10 13 22 4',
     'new':'M11 4H6Q3 4 3 7V18Q3 21 6 21H17Q20 21 20 18V13M10 10 18 2 22 6 14 14 9 15ZM16 4 20 8',
@@ -73,62 +88,19 @@ ICONS = {
 def icon(name, x, y, size=24, color=INK, sw=1.9):
     return group(x-size/2, y-size/2, path(ICONS[name], stroke=color, sw=sw), size/24)
 
-def portrait(sky, skin, hair, shirt, style):
-    s = box(-50,-50,100,100,sky)
-    if style == 0:
-        s += box(-33,-39,64,96,hair,29)
-    elif style == 1:
-        s += circle(-9,-17,27,hair)+circle(13,-15,21,hair)
-    else:
-        for x,y in [(-23,7),(20,9),(-26,-13),(25,-11),(17,-25),(-12,-27),(0,-31)]:
-            s += circle(x,y,16,hair)
-    s += path('M-46 54 Q-40 24 -4 23 Q35 22 44 54Z',shirt)
-    s += box(-11,6,22,27,skin,10)+circle(-20,0,6,skin)+circle(20,0,6,skin)
-    s += box(-20,-31,40,52,skin,20)
-    if style == 0:
-        s += path('M-23 -4Q-4 -5 5 -25Q9 -12 23 -6Q24 -35 0 -35Q-28 -33 -23 -4Z',hair)
-        s += circle(-22,6,3,'#ffde6e')+circle(21,6,3,'#ffde6e')
-    else:
-        s += path('M-22 -3L-25 -26Q5 -45 24 -26L21 -4L14 -19Q-13 -10 -17 -16Z',hair)
-    s += circle(-5,-1,2,'#241f30')+circle(11,-1,2,'#241f30')
-    s += path('M0 10q5 4 9-1',stroke='#502129',sw=1.8)
-    if style == 1:
-        s += path('M-14 -1a8 8 0 1 0 16 0 8 8 0 1 0-16 0M6 -1a8 8 0 1 0 16 0 8 8 0 1 0-16 0M2 -1H6',stroke='#241f30',sw=2.3)
-    return s
+def tile(index):
+    x,y = -50 - (index%4)*100, -50 - (index//4)*100
+    return (f'<g clip-path="url(#tile)"><g transform="scale(1.035)">'
+            f'<use xlink:href="#sheet" x="{x}" y="{y}"/></g></g>')
 
-def landscape(sky, sun, ridge, land):
-    return (box(-50,-50,100,100,sky)+circle(14,-17,17,sun)
-            +path('M-50 10 -20 -21 20 25 50 -11V50H-50Z',ridge)
-            +path('M-50 18Q-20 28 9 10T50 0V50H-50Z',land)
-            +path('M20 5C-21 26 40 14 -5 50H-25C33 18-30 26 20 5',sun))
-
-def flower(bg, petals, center):
-    s = box(-50,-50,100,100,bg)
-    for angle in range(0,360,45):
-        s += f'<g transform="rotate({angle})"><ellipse cy="-23" rx="11" ry="20" fill="{petals}"/></g>'
-    return s+circle(0,0,15,center)
-
-ART = [
-    portrait('#8d95ff','#ffc397','#241e38','#fb5c44',0),
-    landscape('#ff9767','#fff09b','#db3c36','#47286f'),
-    portrait('#ffdba3','#dc8e62','#281e29','#2964eb',1),
-    portrait('#7ec9be','#a65335','#311936','#ffe78a',2),
-    flower('#252b56','#fbc0e4','#ff5127'),
-    portrait('#99caf8','#f2a270','#7b3827','#182548',2),
-    portrait('#ffb4c6','#ffe0c0','#a3381b','#a23564',0),
-    portrait('#a4d5ba','#b1664e','#191531','#e9733e',1),
-    portrait('#d9b8fb','#ffe1b9','#923420','#7955f4',2),
-    landscape('#b6e2fc','#ffecae','#13838d','#192f5b'),
-    flower('#d9e85c','#f66139','#26233d'),
-    portrait('#ffde81','#f6a778','#352c27','#53796d',1),
-]
+ART = [tile(i) for i in range(16)]
 
 def avatar(i,x,y,r,ring=False):
     s = circle(x,y,r+5,'url(#ring)')+circle(x,y,r+2.3,BG) if ring else ''
     return s+group(x,y,'<g clip-path="url(#photo)">'+ART[i]+'</g>',r/50)
 
 def status():
-    return (box(0,0,W,H,BG)+text(22,23,'9:41',14,INK,600)
+    return (text(22,23,'9:41',14,INK,600)
             +circle(192,17,6,'#010204')
             +path('M305 13Q314 6 323 13L314 23ZM325 23L337 11V23Z',INK)
             +box(344,12,19,10,INK,2)+box(364,15,1.8,4,INK,1)
@@ -139,7 +111,7 @@ def gesture():
 
 def inbox(after):
     dot = INK if after else '#fe1d37'
-    s = status()+text(17,72,'river.studio',23,INK,700,spacing=-.6)+icon('down',149,64,16)
+    s = box(0,0,W,H,BG)+status()+text(17,72,'river.studio',23,INK,700,spacing=-.6)+icon('down',149,64,16)
     s += circle(166,64,3.8,dot)+icon('new',349,63,26)
     s += box(15,96,354,39,TILE,20)+icon('search',37,115,19,SOFT)
     s += text(55,121,'Search',16,SOFT)
@@ -168,15 +140,45 @@ def inbox(after):
             s += circle(323,cy,4,'#438aff')
         s += icon('camera',354,cy,22,SOFT,1.65)
     if not after:
-        s += box(0,771,W,60,BG)+box(0,771,W,1,TILE)
-        for j,key in enumerate(['home','reels','plane','search']):
-            s += icon(key,39+76*j,800,26)
-        s += group(179,787,path('M2 4H22L15 22 10 13Z',INK)+path('M10 13L22 4',stroke=BG,sw=1.6),26/24)
-        s += avatar(11,344,800,12)+circle(344,820,2.7,dot)
+        s += tabs('plane')
     return s+gesture()
 
+def tabs(active):
+    s = box(0,771,W,60,BG)+box(0,771,W,1,TILE)
+    for j,key in enumerate(['home','reels','plane','search']):
+        s += icon(key,39+76*j,800,26)
+    if active == 'plane':
+        s += group(179,787,path('M2 4H22L15 22 10 13Z',INK)+path('M10 13L22 4',stroke=BG,sw=1.6),26/24)
+    else:
+        s += box(104,789,22,22,INK,5)+path('M112 795L120 800 112 805Z',BG)
+        s += circle(201,791,9,'#fe1d37')+text(201,795,'2',11,INK,700,'middle')
+    return s+avatar(11,344,800,12)+circle(344,820,2.7,'#fe1d37')
+
+def reel():
+    photo = f'<image width="384" height="771" preserveAspectRatio="xMidYMid slice" xlink:href="{asset("reel.jpg")}"/>'
+    s = box(0,0,W,H,BG)+photo+box(0,0,W,771,'url(#shade)')+status()
+    s += text(18,73,'Reels',24,INK,700)+text(94,73,'Friends',21,'#dddadd',600)
+    s += icon('camera',350,65,26)
+    for j,(key,value) in enumerate([('heart','1.2M'),('reply','8,719'),('again','32.7K'),('plane','240K')]):
+        y=416+65*j
+        s += icon(key,354,y,28,INK,1.9)+text(354,y+31,value,12,INK,600,'middle')
+    for dy in (-5,0,5):
+        s += circle(354,674+dy,1.6,INK)
+    s += box(340,718,28,28,INK,6)+group(354,732,ART[15],.239)
+    headline = text(0,0,'$1,000 BURGER?!',34,'#fff232',900,'middle',-1)
+    s += '<g transform="translate(173 516) rotate(-5)">'
+    s += '<g stroke="#100906" stroke-width="8" stroke-linejoin="round">'+headline+'</g>'+headline+'</g>'
+    s += circle(36,673,19,INK)+group(36,673,'<g clip-path="url(#photo)">'+
+            f'<image x="-85" y="-63" width="170" height="302" xlink:href="{asset("reel.jpg")}"/></g>',.36)
+    s += text(63,678,'biteoftheblock',15,INK,700)
+    s += '<rect x="176" y="659" rx="8" width="71" height="28" fill="none" stroke="white"/>'
+    s += text(211,678,'Follow',14,INK,600,'middle')
+    s += text(18,713,'Wait until you see what’s inside…',15,INK,500)
+    s += icon('music',26,740,14)+text(42,745,'biteoftheblock · Original audio',13)
+    return s+tabs('reels')+gesture()
+
 def details(after):
-    s = status()+icon('back',28,62,25)+avatar(0,192,132,44,not after)
+    s = box(0,0,W,H,BG)+status()+icon('back',28,62,25)+avatar(0,192,132,44,not after)
     s += text(192,207,CHATS[0][0],22,INK,700,'middle',-.45)
     s += text(192,230,'june.in.print',14,SOFT,400,'middle')
     actions = [('person','Profile'),('search','Search'),('bell','Mute'),('plus','Add')]
@@ -196,7 +198,7 @@ def details(after):
             s += text(333,y+5,'Off',15,SOFT,400,'end')
     s += box(0,637,W,1,TILE)+text(19,674,'Shared media',17,INK,700)
     s += text(364,674,'See all',14,'#96acff',600,'end')
-    for j,i in enumerate([1,4,9,10,9,1]):
+    for j,i in enumerate([12,13,14,15,4,1]):
         s += group(63.5+128.5*(j%3),757+128.5*(j//3), ART[i],1.27)
     return s+gesture()
 
@@ -216,17 +218,19 @@ def comparison(before,after):
             s += icon('plane',x+W-68,55,22,ink,2.1)
         s += device(x,102,screen)
     s += path('M467 51H497M486 40L497 51 486 62',stroke='#505ec5',sw=3)
-    s += text(482,991,'Illustrated mockups with fictional conversations',15,'#3f4873',500,'middle')
+    s += text(482,991,'Mockups with AI-generated people and fictional conversations',15,'#3f4873',500,'middle')
     return s
 
 def save(name,content,width,height,scale):
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+    svg = (f'<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
            f'viewBox="0 0 {width} {height}">{DEFS}{content}</svg>')
     subprocess.run(['rsvg-convert','--zoom',str(scale),'--output',str(OUT/f'{name}.png')],
                    input=svg.encode(),check=True)
 
 if __name__ == '__main__':
     OUT.mkdir(exist_ok=True)
+    save('reels-before',reel(),W,H,3)
+    save('before-after',comparison(reel(),inbox(True)),964,1012,2)
     for name,draw in [('inbox',inbox),('details',details)]:
         before,after = draw(False),draw(True)
         save(f'{name}-before',before,W,H,3)
