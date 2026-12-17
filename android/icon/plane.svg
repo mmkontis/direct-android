@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="324" height="324" viewBox="0 0 324 324">
+  <defs>
+    <linearGradient id="paper" x2=".28" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#e4ebf6"/>
+    </linearGradient>
+    <linearGradient id="fold" x1=".2" y1="0" x2=".7" y2="1">
+      <stop stop-color="#fafcff"/><stop offset="1" stop-color="#c1d0e7"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".5" y2="1">
+      <stop stop-color="#677d9a"/><stop offset="1" stop-color="#233554"/>
+    </linearGradient>
+  </defs>
+  <g stroke="url(#edge)" stroke-linejoin="round" stroke-linecap="round" stroke-width="14">
+    <path d="M253 55 Q271 48 265 68 L199 256 Q193 273 181 260 L130 198 L61 162 Q43 153 61 144 Z" fill="url(#paper)"/>
+    <path d="M130 198 L259 59 L265 64 L199 256 Q193 273 181 260 Z" fill="url(#fold)" stroke="none"/>
+    <path d="M253 55 Q271 48 265 68 L199 256 Q193 273 181 260 L130 198 L61 162 Q43 153 61 144 Z" fill="none"/>
+    <path d="M130 198 L204 119" fill="none" stroke="#394e6d"/>
+  </g>
+</svg>
